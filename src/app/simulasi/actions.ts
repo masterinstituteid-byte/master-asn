@@ -1,7 +1,7 @@
 "use server";
 
 import { currentSession } from "@/lib/session-server";
-import { simpanHasil, getPeringkat, type Peringkat } from "@/lib/hasil";
+import { simpanHasil, simpanReview, getPeringkat, type Peringkat } from "@/lib/hasil";
 import type { HasilSubtes } from "@/lib/skd";
 
 export interface HasilPayload {
@@ -13,22 +13,41 @@ export interface HasilPayload {
   perSubtes: HasilSubtes[];
   jumlahSoal: number;
   waktuTerpakaiDetik: number;
-  /** Snapshot lengkap (JSON HasilTersimpan) agar pembahasan bisa dibuka lagi di Riwayat. */
-  review?: string | null;
 }
 
 /**
- * Simpan hasil ujian ke database, tertaut ke akun pengguna yang sedang login.
- * Bila sesi tidak valid, dilewati diam-diam (hasil tetap tersimpan di localStorage
- * peserta melalui halaman /hasil).
+ * Simpan RINGKASAN hasil (nilai per subtes) ke database — payload kecil, andal.
+ * Mengembalikan { ok, id }; `id` dipakai untuk mengisi snapshot pembahasan
+ * secara terpisah lewat simpanReviewAction. Bila sesi tidak valid, dilewati
+ * (hasil tetap ada di localStorage peserta melalui halaman /hasil).
  */
-export async function simpanHasilAction(payload: HasilPayload): Promise<boolean> {
+export async function simpanHasilAction(
+  payload: HasilPayload,
+): Promise<{ ok: boolean; id: string | null }> {
+  const s = await currentSession();
+  if (!s?.sub) return { ok: false, id: null };
+  try {
+    const id = await simpanHasil({ userId: s.sub, ...payload });
+    return { ok: true, id };
+  } catch (e) {
+    console.error("[simpanHasil] gagal menyimpan ringkasan hasil:", e);
+    return { ok: false, id: null };
+  }
+}
+
+/**
+ * Isi snapshot pembahasan (review) pada baris hasil yang sudah tersimpan.
+ * Dipanggil terpisah setelah simpanHasilAction; payload besar. Kegagalannya
+ * TIDAK memengaruhi ringkasan yang sudah tercatat (nilai tetap muncul di admin).
+ */
+export async function simpanReviewAction(id: string, review: string): Promise<boolean> {
   const s = await currentSession();
   if (!s?.sub) return false;
   try {
-    await simpanHasil({ userId: s.sub, ...payload });
+    await simpanReview(id, s.sub, review);
     return true;
-  } catch {
+  } catch (e) {
+    console.error("[simpanReview] gagal menyimpan snapshot pembahasan:", e);
     return false;
   }
 }

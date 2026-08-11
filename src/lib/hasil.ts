@@ -18,13 +18,15 @@ export interface SimpanHasilInput {
   perSubtes: HasilSubtes[];
   jumlahSoal: number;
   waktuTerpakaiDetik: number;
-  /** Snapshot HasilTersimpan (JSON) untuk membuka kembali pembahasan di halaman Riwayat. */
-  review?: string | null;
 }
 
-/** Simpan satu hasil ujian yang tertaut ke akun pengguna. */
-export async function simpanHasil(input: SimpanHasilInput): Promise<void> {
-  await prisma.hasilUjian.create({
+/**
+ * Simpan RINGKASAN hasil ujian (kecil & andal) — tanpa snapshot pembahasan.
+ * Dipisah dari `review` agar nilai peserta SELALU tercatat meski snapshot besar
+ * gagal/tertolak. Mengembalikan id baris untuk pengisian review menyusul.
+ */
+export async function simpanHasil(input: SimpanHasilInput): Promise<string> {
+  const row = await prisma.hasilUjian.create({
     data: {
       userId: input.userId,
       paketId: input.paketId,
@@ -33,11 +35,21 @@ export async function simpanHasil(input: SimpanHasilInput): Promise<void> {
       nilaiMaksTotal: input.nilaiMaksTotal,
       lulusSemua: input.lulusSemua,
       rincian: JSON.stringify(input.perSubtes),
-      review: input.review ?? null,
       jumlahSoal: input.jumlahSoal,
       waktuTerpakaiDetik: input.waktuTerpakaiDetik,
     },
+    select: { id: true },
   });
+  return row.id;
+}
+
+/**
+ * Isi snapshot pembahasan (review) pada baris hasil yang sudah tersimpan.
+ * Dibatasi pada baris milik pengguna itu sendiri. Payload besar → dipanggil
+ * terpisah agar kegagalannya tidak menghapus ringkasan yang sudah tercatat.
+ */
+export async function simpanReview(id: string, userId: string, review: string): Promise<void> {
+  await prisma.hasilUjian.updateMany({ where: { id, userId }, data: { review } });
 }
 
 export interface HasilRingkas {

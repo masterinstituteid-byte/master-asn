@@ -22,7 +22,7 @@ import {
 } from "@/components/icons";
 import { Button, Container, ButtonLink } from "@/components/ui";
 import { TeksSoal, TeksInline } from "@/components/teks-soal";
-import { simpanHasilAction } from "@/app/simulasi/actions";
+import { simpanHasilAction, simpanReviewAction } from "@/app/simulasi/actions";
 
 // Progres ujian yang disimpan agar bisa dilanjutkan setelah refresh / jaringan putus.
 interface ProgresSim {
@@ -104,8 +104,11 @@ export function SimulasiRunner({
       /* ignore */
     }
     // Simpan ke database, tertaut ke akun peserta (gagal ≠ menghalangi hasil).
+    // Dua tahap: (1) RINGKASAN nilai — payload kecil, harus tercatat agar muncul di
+    // admin & dashboard; (2) SNAPSHOT pembahasan (review) — payload besar, best-effort.
+    // Snapshot yang gagal tidak menghapus ringkasan yang sudah tersimpan.
     try {
-      await simpanHasilAction({
+      const res = await simpanHasilAction({
         paketId,
         paketNama,
         nilaiTotal: hasil.nilaiTotal,
@@ -114,8 +117,14 @@ export function SimulasiRunner({
         perSubtes: hasil.perSubtes,
         jumlahSoal: soalList.length,
         waktuTerpakaiDetik: terpakai,
-        review,
       });
+      if (res?.ok && res.id) {
+        try {
+          await simpanReviewAction(res.id, review);
+        } catch {
+          /* snapshot pembahasan gagal — ringkasan nilai tetap tersimpan */
+        }
+      }
     } catch {
       /* ignore */
     }
