@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -1617,11 +1617,68 @@ function UserList({ users, adminEmail }: { users: UserRingkas[]; adminEmail: str
 }
 
 /* ===================== Hasil Ujian ===================== */
+type PresetTanggal = "hari" | "7" | "30" | "semua" | "custom";
+const HARI_MS = 86_400_000;
+
+// Format tanggal (dipakai hanya di event handler, bukan saat render).
+function fmtTgl(ms: number) {
+  return new Date(ms).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
+interface Rentang { key: PresetTanggal; from: number; to: number; label: string }
+const RENTANG_SEMUA: Rentang = { key: "semua", from: -Infinity, to: Infinity, label: "semua tanggal" };
+
+// Helper di module scope: memakai Date.now()/new Date() (impur) di luar analisis render.
+function rentangPreset(k: PresetTanggal): Rentang {
+  if (k === "hari") {
+    const d = new Date(); d.setHours(0, 0, 0, 0);
+    return { key: k, from: d.getTime(), to: Infinity, label: "hari ini" };
+  }
+  if (k === "7") return { key: k, from: Date.now() - 7 * HARI_MS, to: Infinity, label: "7 hari terakhir" };
+  if (k === "30") return { key: k, from: Date.now() - 30 * HARI_MS, to: Infinity, label: "30 hari terakhir" };
+  return RENTANG_SEMUA;
+}
+function rentangKhusus(d: string, s: string): Rentang {
+  if (!d && !s) return RENTANG_SEMUA;
+  const from = d ? new Date(d + "T00:00:00").getTime() : -Infinity;
+  const to = s ? new Date(s + "T23:59:59.999").getTime() : Infinity;
+  const label = `${d ? fmtTgl(from) : "awal"} – ${s ? fmtTgl(new Date(s + "T00:00:00").getTime()) : "sekarang"}`;
+  return { key: "custom", from, to, label };
+}
+
 function HasilSection({ hasil }: { hasil: HasilRingkas[] }) {
   const [tab, setTab] = useState<"ranking" | "riwayat">("ranking");
+  const [dari, setDari] = useState("");
+  const [sampai, setSampai] = useState("");
+  const [rentang, setRentang] = useState<Rentang>(RENTANG_SEMUA);
+
+  const pilihPreset = (k: PresetTanggal) => { setDari(""); setSampai(""); setRentang(rentangPreset(k)); };
+  const terapkanKhusus = (d: string, s: string) => setRentang(rentangKhusus(d, s));
+
+  const terfilter = useMemo(() => {
+    if (rentang.from === -Infinity && rentang.to === Infinity) return hasil;
+    return hasil.filter((h) => {
+      const t = new Date(h.createdAt).getTime();
+      return t >= rentang.from && t <= rentang.to;
+    });
+  }, [hasil, rentang]);
+
+  const chip = (k: PresetTanggal, label: string) => (
+    <button
+      key={k}
+      type="button"
+      onClick={() => pilihPreset(k)}
+      className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+        rentang.key === k ? "bg-brand-600 text-white" : "border border-line bg-surface text-slate hover:bg-muted"
+      }`}
+    >
+      {label}
+    </button>
+  );
+
   return (
     <>
-      <div className="mb-6 flex gap-2">
+      <div className="mb-4 flex gap-2">
         {(
           [
             ["ranking", "Ranking per Paket"],
@@ -1633,16 +1690,52 @@ function HasilSection({ hasil }: { hasil: HasilRingkas[] }) {
             type="button"
             onClick={() => setTab(k)}
             className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
-              tab === k
-                ? "bg-navy text-white"
-                : "border border-line bg-surface text-slate hover:bg-muted"
+              tab === k ? "bg-navy text-white" : "border border-line bg-surface text-slate hover:bg-muted"
             }`}
           >
             {label}
           </button>
         ))}
       </div>
-      {tab === "ranking" ? <RankingView hasil={hasil} /> : <HasilList hasil={hasil} />}
+
+      {/* Filter tanggal ujian (berlaku untuk kedua tab) */}
+      <div className="mb-5 rounded-2xl border border-line bg-surface p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">Tanggal ujian</span>
+            {chip("hari", "Hari ini")}
+            {chip("7", "7 hari")}
+            {chip("30", "30 hari")}
+            {chip("semua", "Semua")}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <label className="flex items-center gap-1.5 text-slate">
+              Dari
+              <input
+                type="date"
+                value={dari}
+                onChange={(e) => { setDari(e.target.value); terapkanKhusus(e.target.value, sampai); }}
+                className="rounded-lg border border-line bg-surface px-2 py-1 text-heading outline-none focus:border-brand-600"
+              />
+            </label>
+            <label className="flex items-center gap-1.5 text-slate">
+              Sampai
+              <input
+                type="date"
+                value={sampai}
+                onChange={(e) => { setSampai(e.target.value); terapkanKhusus(dari, e.target.value); }}
+                className="rounded-lg border border-line bg-surface px-2 py-1 text-heading outline-none focus:border-brand-600"
+              />
+            </label>
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-slate">
+          Menampilkan <span className="font-semibold text-heading">{terfilter.length}</span> dari{" "}
+          <span className="font-semibold text-heading">{hasil.length}</span> hasil · {rentang.label}
+        </p>
+      </div>
+
+      {tab === "ranking" ? <RankingView hasil={terfilter} /> : <HasilList hasil={terfilter} />}
     </>
   );
 }
