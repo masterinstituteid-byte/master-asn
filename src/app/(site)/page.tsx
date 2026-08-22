@@ -45,7 +45,7 @@ export default async function HomePage() {
       <Reveal><SubtesSection /></Reveal>
       <Reveal id="testimoni" className="scroll-mt-24"><TestimonialSection items={testimoni} /></Reveal>
       <Reveal id="paket" className="scroll-mt-24"><PricingSection plans={plans} /></Reveal>
-      <Reveal><FaqSection /></Reveal>
+      <Reveal id="faq" className="scroll-mt-24"><FaqSection /></Reveal>
       <Reveal><FinalCTA /></Reveal>
     </div>
   );
