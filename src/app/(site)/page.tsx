@@ -4,7 +4,6 @@ import {
   Badge,
   SectionHeading,
   Card,
-  Progress,
 } from "@/components/ui";
 import {
   IconArrowRight,
@@ -25,6 +24,7 @@ import { BANK_SOAL } from "@/data/questions";
 import { RotatingWord } from "@/components/rotating-word";
 import { Faq } from "@/components/faq";
 import { formatRupiah } from "@/lib/format";
+import { Reveal } from "@/components/reveal";
 import { getTestimoniAktif, type TestimoniRingkas } from "@/lib/testimoni";
 import { getPaketHargaAktif, type PaketHargaRingkas } from "@/lib/paket-harga";
 import Link from "next/link";
@@ -39,16 +39,15 @@ export default async function HomePage() {
   ]);
 
   return (
-    <>
+    <div className="bg-gradient-to-b from-brand-50 via-brand-50/50 to-brand-50/80">
       <Hero />
-      <TrustStrip />
-      <SubtesSection />
-      <FeatureRows />
-      <TestimonialSection items={testimoni} />
-      <PricingSection plans={plans} />
-      <FaqSection />
-      <FinalCTA />
-    </>
+      <Reveal><TrustStrip /></Reveal>
+      <Reveal><SubtesSection /></Reveal>
+      <Reveal id="testimoni" className="scroll-mt-24"><TestimonialSection items={testimoni} /></Reveal>
+      <Reveal id="paket" className="scroll-mt-24"><PricingSection plans={plans} /></Reveal>
+      <Reveal><FaqSection /></Reveal>
+      <Reveal><FinalCTA /></Reveal>
+    </div>
   );
 }
 
@@ -58,24 +57,28 @@ function Hero() {
     <section className="relative overflow-hidden">
       {/* backdrop */}
       <div className="pointer-events-none absolute inset-0 bg-grid mask-fade-b opacity-60" />
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-brand-200/40 blur-[120px]" />
-      <div className="pointer-events-none absolute right-1/4 top-52 h-80 w-80 rounded-full bg-gold-100/50 blur-[110px]" />
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-brand-200/40 blur-[120px] animate-glow-center" />
+      <div className="pointer-events-none absolute right-1/4 top-52 h-80 w-80 rounded-full bg-gold-100/50 blur-[110px] animate-glow-float" />
 
-      <Container wide className="relative py-10 lg:py-14">
-        <div className="mx-auto max-w-3xl text-center animate-rise">
-          <h1 className="font-poppins text-4xl font-extrabold leading-[1.05] tracking-tight text-heading sm:text-5xl lg:text-[3.6rem] text-balance">
+      <Container wide className="relative py-8 lg:py-11">
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="animate-rise mb-5 inline-flex items-center gap-2 rounded-full border border-gold-100 bg-gold-50 px-4 py-1.5 text-xs font-bold text-gold-700 shadow-sm">
+            <IconSparkle width={13} height={13} />
+            Persiapan CPNS · PPPK · BUMN
+          </span>
+          <h1 className="animate-rise stagger-1 font-poppins text-4xl font-extrabold leading-[1.05] tracking-tight text-heading sm:text-5xl lg:text-[3.6rem] text-balance">
             Siap lulus seleksi{" "}
             <RotatingWord words={["CPNS", "PPPK", "BUMN"]} />
             <br className="hidden sm:block" /> tanpa kejutan di hari-H.
           </h1>
-          <p className="font-poppins mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate">
+          <p className="animate-rise stagger-2 font-poppins mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate">
             Belajar terstruktur TWK, TIU, dan TKP lalu uji dengan simulasi yang meniru
             sistem CAT BKN — timer presisi, navigasi soal, dan penilaian otomatis
             berbasis <strong className="text-heading">passing grade</strong> resmi.
           </p>
 
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/tryout" size="lg">
+          <div className="animate-rise stagger-3 mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <ButtonLink href="/tryout" size="lg" className="btn-sheen">
               <IconPlay width={18} height={18} />
               Mulai Simulasi Gratis
             </ButtonLink>
@@ -99,7 +102,7 @@ function TrustStrip() {
     { icon: IconBrain, t: "Soal tipe HOTS", d: "Analisis, bukan hafalan" },
   ];
   return (
-    <section className="border-y border-line bg-surface">
+    <section className="border-b border-line border-t-2 border-t-gold-400 bg-surface">
       <Container wide className="grid gap-px overflow-hidden rounded-none sm:grid-cols-2 lg:grid-cols-4">
         {items.map((it) => (
           <div key={it.t} className="flex items-center gap-3.5 py-6 pr-6">
@@ -120,14 +123,14 @@ function TrustStrip() {
 /* ============================== SUBTES ============================== */
 function SubtesSection() {
   return (
-    <section className="py-10 lg:py-14">
+    <section className="py-8 lg:py-11">
       <Container wide>
         <SectionHeading
           eyebrow="Tiga Subtes SKD"
           title="Kuasai setiap subtes dengan target yang jelas"
           desc="Setiap subtes punya passing grade sendiri. Kamu harus lolos ketiganya — kami bantu petakan dari materi sampai simulasi."
         />
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        <div className="mt-8 grid gap-6 lg:grid-cols-3">
           {SUBTES_ORDER.map((key, i) => {
             const s = SUBTES[key];
             const jumlahBankSoal = BANK_SOAL.filter((q) => q.subtes === key).length;
@@ -196,139 +199,10 @@ function SubtesSection() {
   );
 }
 
-/* ============================== FEATURE ROWS (with mockups) ============================== */
-function FeatureRows() {
-  const rows = [
-    {
-      n: "01",
-      eyebrow: "Hasil & Passing Grade",
-      title: "Tahu lulus atau belum, seketika",
-      desc: "Begitu selesai, nilai tiap subtes langsung dibandingkan dengan passing grade resmi, lengkap dengan pembahasan tiap soal.",
-      checks: ["Nilai per subtes vs passing grade", "Verdict lulus otomatis", "Pembahasan langkah demi langkah"],
-      cta: "Lihat contoh hasil",
-      href: "/hasil",
-      mock: <ResultMock />,
-    },
-  ];
-  return (
-    <section id="fitur" className="py-10 lg:py-14">
-      <Container wide>
-        <SectionHeading
-          align="center"
-          eyebrow="Semua dalam satu tempat"
-          title="Semua kebutuhan lulus SKD, dibuat lebih mudah"
-          desc="Dari materi, simulasi, sampai hasil berbasis passing grade — semua dirancang agar belajarmu lebih fokus."
-          className="mx-auto"
-        />
-        <div className="mt-10 space-y-12 lg:space-y-16">
-          {rows.map((r) => (
-            <FeatureRow key={r.n} {...r} />
-          ))}
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-function FeatureRow({
-  n,
-  eyebrow,
-  title,
-  desc,
-  checks,
-  cta,
-  href,
-  mock,
-  reverse,
-}: {
-  n: string;
-  eyebrow: string;
-  title: string;
-  desc: string;
-  checks: string[];
-  cta: string;
-  href: string;
-  mock: React.ReactNode;
-  reverse?: boolean;
-}) {
-  return (
-    <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
-      <div className={reverse ? "lg:order-2" : ""}>
-        <span className="tnum grid h-12 w-12 place-items-center rounded-2xl bg-brand-600 text-lg font-extrabold text-white shadow-[0_10px_24px_-12px_rgba(41,71,201,0.7)]">
-          {n}
-        </span>
-        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">
-          {eyebrow}
-        </p>
-        <h3 className="mt-2 text-2xl font-bold text-heading sm:text-3xl text-balance">
-          {title}
-        </h3>
-        <p className="mt-3 text-base leading-relaxed text-slate">{desc}</p>
-        <ul className="mt-6 space-y-3">
-          {checks.map((c) => (
-            <li key={c} className="flex items-center gap-3">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">
-                <IconCheck width={14} height={14} />
-              </span>
-              <span className="font-medium text-heading">{c}</span>
-            </li>
-          ))}
-        </ul>
-        <ButtonLink href={href} variant="navy" size="md" className="mt-7">
-          {cta}
-          <IconArrowRight width={16} height={16} />
-        </ButtonLink>
-      </div>
-      <div className={`relative ${reverse ? "lg:order-1" : ""}`}>
-        <div className="pointer-events-none absolute -inset-6 -z-10 rounded-[2rem] bg-brand-200/30 blur-3xl" />
-        {mock}
-      </div>
-    </div>
-  );
-}
-
-/* ---- Mockups (rendered inside landing feature rows) ---- */
-function ResultMock() {
-  return (
-    <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-lift)]">
-      <div className="border-b border-line bg-muted/50 px-6 py-4">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-semibold text-heading">Hasil Simulasi #12</p>
-          <Badge tone="success">
-            <IconCheckCircle width={14} height={14} />
-            Lulus semua
-          </Badge>
-        </div>
-      </div>
-      <div className="space-y-5 p-6">
-        {[
-          { s: "TWK", nilai: 95, max: 150, pg: 65, tone: "brand" as const },
-          { s: "TIU", nilai: 145, max: 175, pg: 80, tone: "success" as const },
-          { s: "TKP", nilai: 188, max: 225, pg: 166, tone: "gold" as const },
-        ].map((r) => (
-          <div key={r.s}>
-            <div className="mb-1.5 flex items-center justify-between text-sm">
-              <span className="font-semibold text-heading">{r.s}</span>
-              <span className="tnum text-slate">
-                <span className="font-bold text-heading">{r.nilai}</span> / {r.max} · PG {r.pg}
-              </span>
-            </div>
-            <Progress value={r.nilai} max={r.max} tone={r.tone} />
-          </div>
-        ))}
-        <div className="flex items-center justify-between rounded-xl bg-navy px-5 py-4 text-white">
-          <span className="text-sm text-slate-400">Total nilai</span>
-          <span className="tnum text-2xl font-bold">428</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ============================== FAQ ============================== */
 function FaqSection() {
   return (
-    <section className="py-10 lg:py-14">
+    <section className="py-8 lg:py-11">
       <Container wide>
         <SectionHeading
           align="center"
@@ -361,7 +235,7 @@ function TestimonialSection({ items }: { items: TestimoniRingkas[] }) {
       : [data];
 
   return (
-    <section className="overflow-hidden py-10 lg:py-14">
+    <section className="overflow-hidden py-8 lg:py-11">
       <Container wide>
         <SectionHeading
           align="center"
@@ -448,7 +322,7 @@ function TestiCard({
 function PricingSection({ plans }: { plans: PaketHargaRingkas[] }) {
   const kosong = plans.length === 0;
   return (
-    <section className="border-t border-line bg-surface py-10 lg:py-14">
+    <section className="border-t border-line bg-surface py-8 lg:py-11">
       <Container wide>
         <SectionHeading
           align="center"
@@ -469,7 +343,7 @@ function PricingSection({ plans }: { plans: PaketHargaRingkas[] }) {
             </ButtonLink>
           </div>
         ) : (
-          <div className="mx-auto mt-10 grid max-w-5xl items-start gap-6 lg:grid-cols-3">
+          <div className="mx-auto mt-8 grid max-w-5xl items-start gap-6 lg:grid-cols-3">
           {plans.map((p) => {
             const gratis = p.harga <= 0;
             return (
@@ -535,7 +409,7 @@ function PricingSection({ plans }: { plans: PaketHargaRingkas[] }) {
 /* ============================== FINAL CTA ============================== */
 function FinalCTA() {
   return (
-    <section className="py-10 lg:py-14">
+    <section className="py-8 lg:py-11">
       <Container wide>
         <div className="relative overflow-hidden rounded-3xl bg-navy px-8 py-12 text-center sm:px-16 lg:py-16">
           <div className="pointer-events-none absolute inset-0 bg-dots opacity-[0.15]" />

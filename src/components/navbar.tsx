@@ -8,11 +8,10 @@ import { Logo, IconMenu, IconClose, IconArrowRight } from "./icons";
 
 const NAV = [
   { href: "/", label: "Beranda" },
-  { href: "/belajar", label: "Belajar" },
-  { href: "/bank-soal", label: "Bank Soal" },
+  { href: "/#paket", label: "Paket" },
+  { href: "/#testimoni", label: "Testimoni" },
   { href: "/tryout", label: "Simulasi" },
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/riwayat", label: "Riwayat" },
 ];
 
 export function Navbar() {
@@ -71,22 +70,27 @@ export function Navbar() {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                isActive(item.href) ? "text-heading" : "text-slate hover:text-heading"
-              }`}
-            >
-              {item.label}
-              {isActive(item.href) && (
-                <span className="absolute inset-x-3.5 -bottom-px h-0.5 rounded-full bg-brand-600" />
-              )}
-            </Link>
-          ))}
+        <nav
+          className="hidden items-center gap-1 rounded-full border border-line/70 bg-surface/70 p-1 shadow-sm backdrop-blur lg:flex"
+          aria-label="Navigasi utama"
+        >
+          {NAV.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${
+                  active
+                    ? "bg-brand-600 text-white shadow-[0_6px_16px_-6px_rgba(41,71,201,0.65)]"
+                    : "text-slate hover:-translate-y-0.5 hover:bg-white hover:text-heading hover:shadow-sm"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
@@ -106,9 +110,9 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="text-sm font-medium text-slate transition-colors hover:text-heading"
+                className="rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-medium text-slate shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:text-brand-700 hover:shadow-md"
               >
-                Masuk
+                Login
               </Link>
               <ButtonLink href="/login?daftar=1" size="sm">
                 Daftar
@@ -159,7 +163,7 @@ export function Navbar() {
                   href="/login"
                   className="rounded-xl px-4 py-3 text-base font-medium text-slate hover:bg-muted"
                 >
-                  Masuk
+                  Login
                 </Link>
                 <ButtonLink href="/login?daftar=1" size="md" className="mt-2 w-full">
                   Daftar

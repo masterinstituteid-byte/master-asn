@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { Card, Badge, ButtonLink, Progress } from "@/components/ui";
 import {
   IconTrophy,
   IconChart,
   IconTarget,
   IconArrowRight,
+  IconChevronRight,
   IconCheckCircle,
   IconXCircle,
   IconBook,
@@ -198,24 +200,53 @@ export function DashboardCerdas({
           </ButtonLink>
         </div>
         <div className="divide-y divide-line">
-          {[...stats.riwayat].reverse().slice(0, 10).map((r) => (
-            <div key={r.id} className="flex items-center justify-between gap-4 px-6 py-3.5">
-              <div className="min-w-0">
-                <p className="truncate font-medium text-heading">{r.paketNama}</p>
-                <p className="text-xs text-slate-400">{fmtTanggal(r.createdAt)}</p>
+          {[...stats.riwayat].reverse().slice(0, 10).map((r) => {
+            const inner = (
+              <>
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-heading">{r.paketNama}</p>
+                  <p className="text-xs text-slate-400">
+                    {fmtTanggal(r.createdAt)}
+                    {r.adaReview && (
+                      <span className="ml-2 font-medium text-brand-600 group-hover:underline">
+                        Lihat pembahasan
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-3">
+                  <span className="tnum text-sm font-bold text-heading">
+                    {r.nilaiTotal}
+                    <span className="font-normal text-slate-400">/{r.nilaiMaksTotal}</span>
+                  </span>
+                  <Badge tone={r.lulusSemua ? "success" : "danger"}>
+                    {r.lulusSemua ? <IconCheckCircle width={13} height={13} /> : <IconXCircle width={13} height={13} />}
+                    {r.lulusSemua ? "Lulus" : "Belum"}
+                  </Badge>
+                  {r.adaReview && (
+                    <IconChevronRight
+                      width={16}
+                      height={16}
+                      className="text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600"
+                    />
+                  )}
+                </div>
+              </>
+            );
+            return r.adaReview ? (
+              <Link
+                key={r.id}
+                href={`/riwayat/${r.id}`}
+                className="group flex items-center justify-between gap-4 px-6 py-3.5 transition-colors hover:bg-muted"
+              >
+                {inner}
+              </Link>
+            ) : (
+              <div key={r.id} className="flex items-center justify-between gap-4 px-6 py-3.5">
+                {inner}
               </div>
-              <div className="flex shrink-0 items-center gap-3">
-                <span className="tnum text-sm font-bold text-heading">
-                  {r.nilaiTotal}
-                  <span className="font-normal text-slate-400">/{r.nilaiMaksTotal}</span>
-                </span>
-                <Badge tone={r.lulusSemua ? "success" : "danger"}>
-                  {r.lulusSemua ? <IconCheckCircle width={13} height={13} /> : <IconXCircle width={13} height={13} />}
-                  {r.lulusSemua ? "Lulus" : "Belum"}
-                </Badge>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </Card>
     </div>
