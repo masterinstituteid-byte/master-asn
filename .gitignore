@@ -47,4 +47,6 @@ next-env.d.ts
 
 *.db
 *.db-journal
+*.db-wal
+*.db-shm
 /master-asn
