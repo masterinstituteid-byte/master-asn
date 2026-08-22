@@ -40,8 +40,12 @@ export default async function HomePage() {
 
   return (
     <div className="bg-gradient-to-b from-brand-50 via-brand-50/50 to-brand-50/80">
-      <Hero />
-      <Reveal><TrustStrip /></Reveal>
+      {/* Layar pertama: hero + strip kepercayaan mengisi satu layar penuh,
+          sehingga seksi berikutnya baru muncul saat di-scroll. */}
+      <div className="flex min-h-[calc(100dvh-7rem)] flex-col">
+        <Hero />
+        <TrustStrip />
+      </div>
       <Reveal><SubtesSection /></Reveal>
       <Reveal id="testimoni" className="scroll-mt-24"><TestimonialSection items={testimoni} /></Reveal>
       <Reveal id="paket" className="scroll-mt-24"><PricingSection plans={plans} /></Reveal>
@@ -54,7 +58,7 @@ export default async function HomePage() {
 /* ============================== HERO ============================== */
 function Hero() {
   return (
-    <section className="relative overflow-hidden">
+    <section className="relative flex flex-1 items-center overflow-hidden">
       {/* backdrop */}
       <div className="pointer-events-none absolute inset-0 bg-grid mask-fade-b opacity-60" />
       <div className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-brand-200/40 blur-[120px] animate-glow-center" />

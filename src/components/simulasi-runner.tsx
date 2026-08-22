@@ -315,17 +315,17 @@ export function SimulasiRunner({
     setNavOpen(false);
   };
 
-  // Lewati tanpa mengunci jawaban.
+  // Lewati tanpa mengunci jawaban. Di soal terakhir tidak ada "berikutnya",
+  // jadi tetap di soal ini; ujian diakhiri lewat tombol "Selesai" di atas.
   const lewatkan = () => {
-    if (index === total - 1) setShowConfirm(true);
-    else goto(index + 1);
+    if (index < total - 1) goto(index + 1);
   };
 
-  // Kunci jawaban lalu lanjut.
+  // Kunci jawaban lalu lanjut. Di soal terakhir cukup menyimpan (tetap di soal ini);
+  // ujian diakhiri lewat tombol "Selesai" di atas.
   const simpanLanjut = () => {
     if (pending) setAnswers((a) => ({ ...a, [soal.id]: pending }));
-    if (index === total - 1) setShowConfirm(true);
-    else goto(index + 1);
+    if (index < total - 1) goto(index + 1);
   };
 
   const lowTime = timeLeft <= 300;
@@ -511,8 +511,10 @@ export function SimulasiRunner({
             </div>
           </div>
 
-          {/* Aksi: Lewatkan (kuning) · Simpan & lanjutkan (hijau) */}
-          <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+          {/* Aksi: Lewatkan (kuning) · Simpan & lanjutkan (hijau).
+              pl menyamai offset kolom opsi (padding kartu + kolom nomor + gap)
+              agar tombol lurus sejajar dengan pilihan jawaban. */}
+          <div className="mt-6 flex flex-wrap items-center justify-start gap-3 pl-[3.75rem] sm:pl-[4.75rem]">
             <button
               type="button"
               onClick={lewatkan}
@@ -528,7 +530,7 @@ export function SimulasiRunner({
                 onClick={simpanLanjut}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-success px-5 text-[0.95rem] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(4,120,87,0.8)] transition-all hover:brightness-110 active:scale-[0.98]"
               >
-                {index === total - 1 ? "Simpan & Selesai" : "Simpan & lanjutkan"}
+                Simpan & lanjutkan
                 <IconCheck width={18} height={18} />
               </button>
             )}
@@ -600,7 +602,7 @@ export function SimulasiRunner({
                 Kembali
               </Button>
               <Button variant="primary" className="flex-1" onClick={handleSubmit} disabled={submitting}>
-                {submitting ? "Menilai…" : "Kumpulkan & Nilai"}
+                {submitting ? "Menilai…" : "Selesaikan Ujian"}
               </Button>
             </div>
           </div>
