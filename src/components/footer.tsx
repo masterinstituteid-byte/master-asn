@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Container } from "./ui";
-import { Logo } from "./icons";
+import { Logo, IconInstagram } from "./icons";
 
 const COLS = [
   {
@@ -13,14 +13,6 @@ const COLS = [
     ],
   },
   {
-    title: "Subtes SKD",
-    links: [
-      { label: "TWK — Wawasan Kebangsaan", href: "/belajar" },
-      { label: "TIU — Intelegensia Umum", href: "/belajar" },
-      { label: "TKP — Karakteristik Pribadi", href: "/belajar" },
-    ],
-  },
-  {
     title: "Bantuan",
     links: [
       { label: "Cara Kerja CAT", href: "/tryout" },
@@ -29,6 +21,30 @@ const COLS = [
     ],
   },
 ];
+
+// Sosial media MASTER ASN.
+const INSTAGRAM_HANDLE = "@masterinstitute.id";
+const INSTAGRAM_URL = "https://www.instagram.com/masterinstitute.id";
+
+function LinkCol({ col }: { col: (typeof COLS)[number] }) {
+  return (
+    <div>
+      <h3 className="text-sm font-semibold text-heading">{col.title}</h3>
+      <ul className="mt-4 space-y-3">
+        {col.links.map((l) => (
+          <li key={l.label}>
+            <Link
+              href={l.href}
+              className="text-sm text-slate transition-colors hover:text-brand-600"
+            >
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function Footer() {
   return (
@@ -46,23 +62,32 @@ export function Footer() {
               Simulasi independen untuk latihan. Tidak berafiliasi dengan BKN.
             </p>
           </div>
-          {COLS.map((col) => (
-            <div key={col.title}>
-              <h3 className="text-sm font-semibold text-heading">{col.title}</h3>
-              <ul className="mt-4 space-y-3">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <Link
-                      href={l.href}
-                      className="text-sm text-slate transition-colors hover:text-brand-600"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <LinkCol col={COLS[0]} />
+
+          {/* Kunjungi Kami — sosial media */}
+          <div>
+            <h3 className="text-sm font-semibold text-heading">Kunjungi Kami</h3>
+            <ul className="mt-4 space-y-3">
+              <li>
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2.5 text-sm text-slate transition-colors hover:text-brand-600"
+                >
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-brand-50 to-brand-100 text-brand-600 ring-1 ring-inset ring-brand-100 transition-transform group-hover:-translate-y-0.5">
+                    <IconInstagram width={16} height={16} />
+                  </span>
+                  {INSTAGRAM_HANDLE}
+                </a>
+              </li>
+            </ul>
+            <p className="mt-3 text-xs leading-relaxed text-slate-400">
+              Ikuti untuk info jadwal, tips &amp; soal terbaru.
+            </p>
+          </div>
+
+          <LinkCol col={COLS[1]} />
         </div>
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
           <p className="text-xs text-slate-400">
