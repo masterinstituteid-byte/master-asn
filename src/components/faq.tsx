@@ -35,7 +35,7 @@ export function Faq() {
         return (
           <div
             key={it.q}
-            className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]"
+            className="edge-light overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]"
           >
             <button
               type="button"

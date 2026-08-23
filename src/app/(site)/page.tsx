@@ -60,13 +60,13 @@ export default async function HomePage() {
 /* ============================== HERO ============================== */
 function Hero() {
   return (
-    <section className="relative flex flex-1 items-center overflow-hidden">
+    <section className="grain relative flex flex-1 items-center overflow-hidden">
       {/* backdrop */}
       <div className="pointer-events-none absolute inset-0 bg-grid mask-fade-b opacity-60" />
       <div className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-brand-200/40 blur-[120px] animate-glow-center" />
       <div className="pointer-events-none absolute right-1/4 top-52 h-80 w-80 rounded-full bg-gold-100/50 blur-[110px] animate-glow-float" />
 
-      <Container wide className="relative py-8 lg:py-11">
+      <Container wide className="relative z-[2] py-8 lg:py-11">
         <div className="mx-auto max-w-3xl text-center">
           <span className="animate-rise mb-5 inline-flex items-center gap-2 rounded-full border border-gold-100 bg-gold-50 px-4 py-1.5 text-xs font-bold text-gold-700 shadow-sm">
             <IconSparkle width={13} height={13} />
@@ -78,9 +78,9 @@ function Hero() {
             <br className="hidden sm:block" /> tanpa kejutan di hari-H.
           </h1>
           <p className="animate-rise stagger-2 font-poppins mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate">
-            Belajar terstruktur TWK, TIU, dan TKP lalu uji dengan simulasi yang meniru
-            sistem CAT BKN — timer presisi, navigasi soal, dan penilaian otomatis
-            berbasis <strong className="text-heading">passing grade</strong> resmi.
+            Materi terstruktur TWK · TIU · TKP, lalu uji di simulasi CAT sepresisi
+            BKN — timer, penilaian <strong className="text-heading">passing grade</strong> resmi,
+            dan analitik yang menunjukkan persis apa yang harus kamu naikkan.
           </p>
 
           <div className="animate-rise stagger-3 mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -108,11 +108,14 @@ function TrustStrip() {
     { icon: IconBrain, t: "Soal tipe HOTS", d: "Analisis, bukan hafalan" },
   ];
   return (
-    <section className="border-b border-line border-t-2 border-t-gold-400 bg-surface">
-      <Container wide className="grid gap-px overflow-hidden rounded-none sm:grid-cols-2 lg:grid-cols-4">
+    <section className="border-t-2 border-t-gold-400">
+      <Container wide className="grid gap-4 py-6 sm:grid-cols-2 lg:grid-cols-4 lg:py-7">
         {items.map((it) => (
-          <div key={it.t} className="flex items-center gap-3.5 py-6 pr-6">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
+          <div
+            key={it.t}
+            className="edge-light card-premium flex items-center gap-3.5 rounded-2xl border border-line bg-surface p-4"
+          >
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-50 to-brand-100 text-brand-600 ring-1 ring-inset ring-brand-100">
               <it.icon width={20} height={20} />
             </span>
             <div>
@@ -156,7 +159,7 @@ function SubtesSection() {
             return (
               <Card
                 key={key}
-                className="group relative flex flex-col overflow-hidden p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
+                className="group edge-light card-premium relative flex flex-col overflow-hidden p-7"
               >
                 <div className="flex items-center justify-between">
                   <span className={`grid h-12 w-12 place-items-center rounded-2xl ${accentBg} ${accentText}`}>
@@ -230,14 +233,16 @@ function BrowserFrame({
   title,
   desc,
   children,
+  className = "",
 }: {
   addr: string;
   title: string;
   desc: string;
   children: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-lift)]">
+    <div className={`edge-light tilt3d overflow-hidden rounded-2xl border border-line bg-surface shadow-float ${className}`}>
       <div className="flex items-center gap-2 border-b border-line bg-muted/50 px-3.5 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-danger/70" />
         <span className="h-2.5 w-2.5 rounded-full bg-gold-400/80" />
@@ -441,21 +446,27 @@ function ProdukPreview() {
           title="Bukan janji — lihat sendiri ruang latihannya"
           desc="Ruang simulasi CAT yang meniru sistem BKN, plus analitik yang menunjukkan persis di mana kamu harus menaikkan nilai."
         />
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
-          <BrowserFrame
-            addr="masterasn.com/simulasi"
-            title="Ruang Simulasi CAT"
-            desc="Timer mundur, navigasi bebas antar soal (hijau = terjawab), dan auto-submit saat waktu habis — persis suasana ujian BKN."
-          >
-            <SimulasiPreview />
-          </BrowserFrame>
-          <BrowserFrame
-            addr="masterasn.com/dashboard"
-            title="Dashboard Analitik"
-            desc="Nilai per subtes vs passing grade, tren dari waktu ke waktu, dan rekomendasi fokus belajar — tahu persis apa yang harus dinaikkan."
-          >
-            <DashboardPreview />
-          </BrowserFrame>
+        <div className="relative mt-10">
+          {/* cahaya panggung di belakang bingkai (kesan showcase) */}
+          <div className="pointer-events-none absolute inset-x-0 -top-8 bottom-2 mx-auto max-w-4xl rounded-[3rem] bg-gradient-to-tr from-brand-200/25 via-transparent to-gold-100/40 blur-3xl" />
+          <div className="stage-3d relative grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
+            <BrowserFrame
+              className="tilt3d-l"
+              addr="masterasn.com/simulasi"
+              title="Ruang Simulasi CAT"
+              desc="Timer mundur, navigasi bebas antar soal (hijau = terjawab), dan auto-submit saat waktu habis — persis suasana ujian BKN."
+            >
+              <SimulasiPreview />
+            </BrowserFrame>
+            <BrowserFrame
+              className="tilt3d-r"
+              addr="masterasn.com/dashboard"
+              title="Dashboard Analitik"
+              desc="Nilai per subtes vs passing grade, tren dari waktu ke waktu, dan rekomendasi fokus belajar — tahu persis apa yang harus dinaikkan."
+            >
+              <DashboardPreview />
+            </BrowserFrame>
+          </div>
         </div>
       </Container>
     </section>
@@ -536,7 +547,7 @@ function TestiCard({
   return (
     <div
       {...rest}
-      className="mr-6 flex h-52 w-[19rem] shrink-0 flex-col rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] sm:w-[22rem]"
+      className="edge-light mr-6 flex h-52 w-[19rem] shrink-0 flex-col rounded-2xl border border-line bg-surface p-6 shadow-float sm:w-[22rem]"
     >
       <div className="flex items-center justify-between">
         <IconQuote width={26} height={26} className="text-brand-200" />
@@ -593,10 +604,10 @@ function PricingSection({ plans }: { plans: PaketHargaRingkas[] }) {
             return (
               <div
                 key={p.id}
-                className={`relative flex flex-col rounded-3xl border p-7 ${
+                className={`edge-light card-premium relative flex flex-col rounded-3xl border p-7 ${
                   p.populer
-                    ? "border-brand-600 bg-surface shadow-[var(--shadow-lift)] lg:-mt-4 lg:mb-4"
-                    : "border-line bg-surface shadow-[var(--shadow-card)]"
+                    ? "border-brand-600 bg-surface lg:-mt-4 lg:mb-4"
+                    : "border-line bg-surface"
                 }`}
               >
                 {p.populer && (
@@ -655,7 +666,8 @@ function FinalCTA() {
   return (
     <section className="py-8 lg:py-11">
       <Container wide>
-        <div className="relative overflow-hidden rounded-3xl bg-navy px-8 py-12 text-center sm:px-16 lg:py-16">
+        <div className="relative overflow-hidden rounded-3xl bg-navy px-8 py-12 text-center shadow-[0_30px_70px_-28px_rgba(10,20,45,0.7)] ring-1 ring-inset ring-white/10 sm:px-16 lg:py-16">
+          <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/70 to-transparent" />
           <div className="pointer-events-none absolute inset-0 bg-dots opacity-[0.15]" />
           <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-brand-600/30 blur-[90px]" />
           <div className="pointer-events-none absolute -bottom-24 -right-10 h-72 w-72 rounded-full bg-gold-500/20 blur-[90px]" />
