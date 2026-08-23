@@ -7,6 +7,7 @@ import {
 } from "@/components/ui";
 import {
   IconArrowRight,
+  IconClock,
   IconPlay,
   IconShield,
   IconTarget,
@@ -28,7 +29,7 @@ import { Reveal } from "@/components/reveal";
 import { getTestimoniAktif, type TestimoniRingkas } from "@/lib/testimoni";
 import { getPaketHargaAktif, type PaketHargaRingkas } from "@/lib/paket-harga";
 import Link from "next/link";
-import type { CSSProperties, HTMLAttributes } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,7 @@ export default async function HomePage() {
         <TrustStrip />
       </div>
       <Reveal><SubtesSection /></Reveal>
+      <Reveal><ProdukPreview /></Reveal>
       <Reveal id="testimoni" className="scroll-mt-24"><TestimonialSection items={testimoni} /></Reveal>
       <Reveal id="paket" className="scroll-mt-24"><PricingSection plans={plans} /></Reveal>
       <Reveal id="faq" className="scroll-mt-24"><FaqSection /></Reveal>
@@ -68,11 +70,11 @@ function Hero() {
         <div className="mx-auto max-w-3xl text-center">
           <span className="animate-rise mb-5 inline-flex items-center gap-2 rounded-full border border-gold-100 bg-gold-50 px-4 py-1.5 text-xs font-bold text-gold-700 shadow-sm">
             <IconSparkle width={13} height={13} />
-            Persiapan CPNS · PPPK · BUMN
+            Persiapan CPNS · PPPK · SEKDIN
           </span>
           <h1 className="animate-rise stagger-1 font-poppins text-4xl font-extrabold leading-[1.05] tracking-tight text-heading sm:text-5xl lg:text-[3.6rem] text-balance">
             Siap lulus seleksi{" "}
-            <RotatingWord words={["CPNS", "PPPK", "BUMN"]} />
+            <RotatingWord words={["CPNS", "PPPK", "SEKDIN"]} />
             <br className="hidden sm:block" /> tanpa kejutan di hari-H.
           </h1>
           <p className="animate-rise stagger-2 font-poppins mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate">
@@ -222,6 +224,244 @@ function FaqSection() {
 }
 
 /* ============================== EXPERIENCE / HOW ============================== */
+/* ============================== PRODUK PREVIEW ============================== */
+function BrowserFrame({
+  addr,
+  title,
+  desc,
+  children,
+}: {
+  addr: string;
+  title: string;
+  desc: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-lift)]">
+      <div className="flex items-center gap-2 border-b border-line bg-muted/50 px-3.5 py-2.5">
+        <span className="h-2.5 w-2.5 rounded-full bg-danger/70" />
+        <span className="h-2.5 w-2.5 rounded-full bg-gold-400/80" />
+        <span className="h-2.5 w-2.5 rounded-full bg-success/70" />
+        <span className="ml-2 flex-1 truncate rounded-md border border-line bg-surface px-2.5 py-1 text-[0.7rem] text-slate-400">
+          {addr}
+        </span>
+      </div>
+      <div className="bg-bg">{children}</div>
+      <div className="border-t border-line px-4 py-3.5">
+        <p className="font-semibold text-heading">{title}</p>
+        <p className="mt-0.5 text-sm leading-relaxed text-slate">{desc}</p>
+      </div>
+    </div>
+  );
+}
+
+const PREVIEW_OPSI = [
+  { k: "A", t: "Menetapkan lokasi sendiri agar cepat selesai." },
+  { k: "B", t: "Mengikuti suara terbanyak tanpa musyawarah." },
+  { k: "C", t: "Memfasilitasi musyawarah hingga tercapai mufakat.", sel: true },
+  { k: "D", t: "Menunda sampai ada perintah dari kecamatan." },
+  { k: "E", t: "Menyerahkan sepenuhnya kepada panitia." },
+];
+
+function SimulasiPreview() {
+  return (
+    <div className="p-3">
+      {/* bilah atas: nomor soal + timer */}
+      <div className="mb-3 flex items-center justify-between rounded-xl border border-line bg-surface px-3 py-2">
+        <span className="tnum text-xs font-semibold text-heading">Soal 12 dari 110</span>
+        <span className="tnum inline-flex items-center gap-1.5 rounded-lg border border-gold-100 bg-gold-50 px-2.5 py-1 text-xs font-bold text-navy">
+          <IconClock width={13} height={13} />
+          01:39:57
+        </span>
+      </div>
+
+      <div className="grid grid-cols-[auto_1fr] gap-3">
+        {/* navigator soal — kelas sama seperti aplikasi */}
+        <div className="w-[96px] shrink-0 self-start rounded-xl border border-line bg-surface p-2">
+          <div className="grid grid-cols-5 gap-1">
+            {Array.from({ length: 20 }, (_, i) => {
+              const n = i + 1;
+              const state = n === 12 ? "cur" : n < 12 ? "done" : "todo";
+              return (
+                <span
+                  key={n}
+                  className={`tnum grid aspect-square place-items-center rounded-md text-[0.6rem] font-bold ${
+                    state === "cur"
+                      ? "bg-navy text-white ring-2 ring-gold-400 ring-offset-1"
+                      : state === "done"
+                        ? "bg-success text-white"
+                        : "bg-danger text-white"
+                  }`}
+                >
+                  {n}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* kartu soal */}
+        <div className="rounded-2xl border border-line bg-surface p-3.5">
+          <div className="flex gap-2.5">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-success text-xs font-bold text-white">
+              12
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap gap-1.5">
+                <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[0.68rem] font-semibold text-brand-700 ring-1 ring-inset ring-brand-100">
+                  TWK · Wawasan Kebangsaan
+                </span>
+                <span className="rounded-full bg-muted px-2.5 py-0.5 text-[0.68rem] font-medium text-slate">
+                  Pancasila
+                </span>
+              </div>
+              <p className="mt-2.5 text-sm font-medium leading-relaxed text-heading">
+                Sebuah desa mengadakan rapat menentukan lokasi posyandu. Sikap kepala
+                desa yang paling mencerminkan pengamalan sila ke-4 adalah…
+              </p>
+              <div className="mt-3 space-y-1.5">
+                {PREVIEW_OPSI.map((o) => (
+                  <div
+                    key={o.k}
+                    className={`flex items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-xs leading-snug ${
+                      o.sel
+                        ? "border-brand-600 bg-brand-50 font-semibold text-brand-700"
+                        : "border-line text-slate"
+                    }`}
+                  >
+                    <span
+                      className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border text-[0.65rem] font-bold ${
+                        o.sel
+                          ? "border-brand-600 bg-brand-600 text-white"
+                          : "border-line-strong text-slate-400"
+                      }`}
+                    >
+                      {o.k}
+                    </span>
+                    <span className="flex-1">{o.t}</span>
+                    {o.sel && <IconCheck width={13} height={13} className="shrink-0 text-brand-600" />}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* aksi — lurus dengan opsi, seperti di aplikasi */}
+          <div className="mt-3.5 flex flex-wrap gap-2 pl-[2.375rem]">
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#eab308] px-3 text-xs font-semibold text-[#3a2c05]">
+              Lewatkan <IconArrowRight width={13} height={13} />
+            </span>
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-success px-3 text-xs font-semibold text-white">
+              Simpan &amp; lanjutkan <IconCheck width={13} height={13} />
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const PREVIEW_TREN = [58, 66, 61, 78, 84, 92];
+const PREVIEW_SUBTES = [
+  { k: "TWK · Wawasan Kebangsaan", nilai: "78", pg: "65", pct: 78, pgPct: 65, lulus: true },
+  { k: "TIU · Intelegensia Umum", nilai: "71", pg: "80", pct: 71, pgPct: 80, lulus: false },
+  { k: "TKP · Karakteristik Pribadi", nilai: "182", pg: "166", pct: 88, pgPct: 75, lulus: true },
+];
+
+function DashboardPreview() {
+  return (
+    <div className="space-y-3 p-3">
+      {/* kartu statistik */}
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          { l: "Tertinggi", v: "383", up: false },
+          { l: "Rata-rata", v: "351", up: false },
+          { l: "Lulus", v: "4/6", up: true },
+        ].map((s) => (
+          <div key={s.l} className="rounded-xl border border-line bg-surface px-3 py-2.5">
+            <p className="text-[0.62rem] font-semibold uppercase tracking-wide text-slate-400">{s.l}</p>
+            <p className={`tnum mt-1 text-xl font-extrabold leading-none ${s.up ? "text-success" : "text-heading"}`}>
+              {s.v}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* tren nilai */}
+      <div className="rounded-2xl border border-line bg-surface p-3.5">
+        <p className="text-xs font-bold text-heading">Tren nilai</p>
+        <div className="mt-3 flex h-20 items-end gap-2">
+          {PREVIEW_TREN.map((h, i) => (
+            <div
+              key={i}
+              className={`flex-1 rounded-t-md ${i >= 4 ? "bg-success" : "bg-brand-500"}`}
+              style={{ height: `${h}%` }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* penguasaan per subtes */}
+      <div className="rounded-2xl border border-line bg-surface p-3.5">
+        <p className="text-xs font-bold text-heading">Penguasaan per subtes</p>
+        <div className="mt-3 space-y-3">
+          {PREVIEW_SUBTES.map((s) => (
+            <div key={s.k}>
+              <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
+                <span className="truncate font-semibold text-heading">{s.k}</span>
+                <span className="tnum shrink-0 text-[0.68rem] text-slate-400">
+                  {s.nilai} / PG {s.pg}
+                </span>
+              </div>
+              <div className="relative h-2 overflow-hidden rounded-full border border-line bg-muted">
+                <div
+                  className={`h-full rounded-full ${s.lulus ? "bg-brand-600" : "bg-gold-500"}`}
+                  style={{ width: `${s.pct}%` }}
+                />
+                <span
+                  className="absolute -top-0.5 bottom-[-2px] w-px bg-navy/60"
+                  style={{ left: `${s.pgPct}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProdukPreview() {
+  return (
+    <section className="py-8 lg:py-11">
+      <Container wide>
+        <SectionHeading
+          align="center"
+          eyebrow="Di dalam produk"
+          title="Bukan janji — lihat sendiri ruang latihannya"
+          desc="Ruang simulasi CAT yang meniru sistem BKN, plus analitik yang menunjukkan persis di mana kamu harus menaikkan nilai."
+        />
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
+          <BrowserFrame
+            addr="masterasn.com/simulasi"
+            title="Ruang Simulasi CAT"
+            desc="Timer mundur, navigasi bebas antar soal (hijau = terjawab), dan auto-submit saat waktu habis — persis suasana ujian BKN."
+          >
+            <SimulasiPreview />
+          </BrowserFrame>
+          <BrowserFrame
+            addr="masterasn.com/dashboard"
+            title="Dashboard Analitik"
+            desc="Nilai per subtes vs passing grade, tren dari waktu ke waktu, dan rekomendasi fokus belajar — tahu persis apa yang harus dinaikkan."
+          >
+            <DashboardPreview />
+          </BrowserFrame>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
 /* ============================== TESTIMONIALS ============================== */
 const TESTIMONI_CONTOH: TestimoniRingkas[] = [
   { id: "c1", nama: "Rani Puspitasari", peran: "Peserta SKD · ilustrasi", pesan: "Simulasinya benar-benar seperti CAT asli. Pas hari-H saya tidak kaget dengan timer dan navigasi soalnya.", rating: 5, aktif: true, urutan: 0 },
