@@ -61,8 +61,17 @@ export function clearSessionCookie(res: NextResponse) {
   });
 }
 
-/** True bila email cocok dengan ADMIN_EMAIL di .env. */
+/**
+ * True bila email termasuk admin. ADMIN_EMAIL boleh berisi SATU atau BEBERAPA
+ * email admin yang dipisah koma, mis: "andi@x.com, budi@y.com, sari@z.com".
+ */
 export function isAdminEmail(email: string | null | undefined): boolean {
-  const admin = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  return Boolean(admin && email && email.trim().toLowerCase() === admin);
+  const raw = process.env.ADMIN_EMAIL;
+  if (!raw || !email) return false;
+  const target = email.trim().toLowerCase();
+  const admins = raw
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return admins.includes(target);
 }
