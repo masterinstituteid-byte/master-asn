@@ -10,7 +10,7 @@ import { getAllPaket } from "@/lib/paket";
 import { getAksesUser, getPendingPaketUser } from "@/lib/transaksi";
 import { getInfoPembayaran } from "@/lib/pengaturan";
 import { currentSession } from "@/lib/session-server";
-import { isAdminEmail } from "@/lib/session";
+import { isAdminSession } from "@/lib/admin";
 import { PaketPicker, type PaketKartu } from "@/components/paket-picker";
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ export default async function TryoutPage() {
 
   // Hak akses per paket untuk pengguna saat ini.
   const session = await currentSession();
-  const admin = isAdminEmail(session?.email);
+  const admin = await isAdminSession(session);
   const [aksesSet, pendingSet, infoBayar] = session
     ? await Promise.all([
         getAksesUser(session.sub),

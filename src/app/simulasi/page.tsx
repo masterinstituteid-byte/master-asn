@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getPaketSimulasi, resolvePaketAktif } from "@/lib/soal";
 import { currentSession } from "@/lib/session-server";
-import { isAdminEmail } from "@/lib/session";
+import { isAdminSession } from "@/lib/admin";
 import { punyaAkses } from "@/lib/transaksi";
 import { SimulasiRunner } from "@/components/simulasi-runner";
 
@@ -20,7 +20,7 @@ export default async function SimulasiPage({
 
   if (meta.id) {
     const session = await currentSession();
-    const admin = isAdminEmail(session?.email);
+    const admin = await isAdminSession(session);
     if (meta.harga > 0) {
       // Paket berbayar: hanya boleh dikerjakan bila sudah punya akses (atau admin).
       const boleh = admin || (session ? await punyaAkses(session.sub, meta.id) : false);

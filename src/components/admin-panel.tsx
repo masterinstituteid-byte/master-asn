@@ -72,6 +72,7 @@ import {
   uploadGambarAction,
   deleteUserAction,
   deleteHasilAction,
+  setAdminAction,
 } from "@/app/admin/actions";
 
 const HURUF = ["A", "B", "C", "D", "E"];
@@ -98,6 +99,7 @@ export function AdminPanel({
   testimoni,
   paketHarga,
   adminEmail,
+  viewerIsSuper,
 }: {
   paket: PaketRingkas[];
   soal: Soal[];
@@ -109,6 +111,7 @@ export function AdminPanel({
   testimoni: TestimoniRingkas[];
   paketHarga: PaketHargaRingkas[];
   adminEmail: string;
+  viewerIsSuper: boolean;
 }) {
   const router = useRouter();
   const [section, setSection] = useState<Section>("bank");
@@ -188,7 +191,9 @@ export function AdminPanel({
 
         {section === "testimoni" && <TestimoniSection testimoni={testimoni} />}
 
-        {section === "pengguna" && <UserList users={users} adminEmail={adminEmail} />}
+        {section === "pengguna" && (
+          <UserList users={users} viewerIsSuper={viewerIsSuper} />
+        )}
 
         {section === "hasil" && <HasilSection hasil={hasil} />}
 
@@ -1504,7 +1509,13 @@ function SoalPreview({ form }: { form: FormState }) {
 }
 
 /* ===================== Daftar Pengguna ===================== */
-function UserList({ users, adminEmail }: { users: UserRingkas[]; adminEmail: string }) {
+function UserList({
+  users,
+  viewerIsSuper,
+}: {
+  users: UserRingkas[];
+  viewerIsSuper: boolean;
+}) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [pending, startTransition] = useTransition();
@@ -1513,6 +1524,17 @@ function UserList({ users, adminEmail }: { users: UserRingkas[]; adminEmail: str
     if (!confirm(`Hapus pengguna "${u.nama}" (${u.email})? Semua hasil ujiannya juga akan terhapus. Tindakan ini tidak bisa dibatalkan.`)) return;
     startTransition(async () => {
       await deleteUserAction(u.id);
+      router.refresh();
+    });
+  };
+
+  const toggleAdmin = (u: UserRingkas, jadikan: boolean) => {
+    const pesan = jadikan
+      ? `Jadikan "${u.nama}" (${u.email}) sebagai admin? Ia akan bisa mengelola soal, nilai, transaksi, dll.`
+      : `Lepas akses admin dari "${u.nama}" (${u.email})?`;
+    if (!confirm(pesan)) return;
+    startTransition(async () => {
+      await setAdminAction(u.id, jadikan);
       router.refresh();
     });
   };
@@ -1537,6 +1559,12 @@ function UserList({ users, adminEmail }: { users: UserRingkas[]; adminEmail: str
           <p className="mt-1 text-slate">
             Daftar akun yang mendaftar di platform. Total{" "}
             <span className="font-semibold text-heading">{users.length}</span> pengguna.
+            {viewerIsSuper && (
+              <>
+                {" "}Sebagai <span className="font-semibold text-gold-700">Super Admin</span>,
+                Anda bisa menjadikan pengguna sebagai admin lewat tombol di kanan.
+              </>
+            )}
           </p>
         </div>
         <div className="relative sm:w-72">
@@ -1566,31 +1594,54 @@ function UserList({ users, adminEmail }: { users: UserRingkas[]; adminEmail: str
             <span />
           </div>
           <div className="divide-y divide-line">
-            {list.map((u) => {
-              const isAdmin = u.email.toLowerCase() === adminEmail.trim().toLowerCase();
-              return (
-                <div
-                  key={u.id}
-                  className="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[1.4fr_1.6fr_0.7fr_0.7fr_auto] sm:items-center sm:gap-4"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">
-                      {u.nama.charAt(0).toUpperCase()}
-                    </span>
-                    <span className="font-semibold text-heading">{u.nama}</span>
-                    {isAdmin && <Badge tone="gold">Admin</Badge>}
-                  </div>
-                  <span className="truncate text-sm text-slate">{u.email}</span>
-                  <span className="text-sm">
-                    <Badge tone={u.provider === "google" ? "navy" : "neutral"}>
-                      {u.provider === "google" ? "Google" : "Email"}
-                    </Badge>
+            {list.map((u) => (
+              <div
+                key={u.id}
+                className="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-[1.4fr_1.6fr_0.7fr_0.7fr_auto] sm:items-center sm:gap-4"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">
+                    {u.nama.charAt(0).toUpperCase()}
                   </span>
-                  <span className="tnum text-sm text-slate">{fmtTanggal(u.createdAt)}</span>
-                  <span className="sm:justify-self-end">
-                    {isAdmin ? (
-                      <span className="text-xs text-slate-400">—</span>
-                    ) : (
+                  <span className="font-semibold text-heading">{u.nama}</span>
+                  {u.isSuper ? (
+                    <Badge tone="gold">Super Admin</Badge>
+                  ) : u.isAdmin ? (
+                    <Badge tone="brand">Admin</Badge>
+                  ) : null}
+                </div>
+                <span className="truncate text-sm text-slate">{u.email}</span>
+                <span className="text-sm">
+                  <Badge tone={u.provider === "google" ? "navy" : "neutral"}>
+                    {u.provider === "google" ? "Google" : "Email"}
+                  </Badge>
+                </span>
+                <span className="tnum text-sm text-slate">{fmtTanggal(u.createdAt)}</span>
+                <span className="flex items-center gap-2 sm:justify-self-end">
+                  {u.isSuper ? (
+                    <span className="text-xs text-slate-400">terkunci</span>
+                  ) : (
+                    <>
+                      {viewerIsSuper &&
+                        (u.isAdmin ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleAdmin(u, false)}
+                            disabled={pending}
+                            className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm font-medium text-slate hover:bg-muted disabled:opacity-50"
+                          >
+                            Lepas admin
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => toggleAdmin(u, true)}
+                            disabled={pending}
+                            className="rounded-lg border border-brand-100 bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-700 hover:brightness-95 disabled:opacity-50"
+                          >
+                            Jadikan admin
+                          </button>
+                        ))}
                       <button
                         type="button"
                         onClick={() => hapus(u)}
@@ -1599,11 +1650,11 @@ function UserList({ users, adminEmail }: { users: UserRingkas[]; adminEmail: str
                       >
                         Hapus
                       </button>
-                    )}
-                  </span>
-                </div>
-              );
-            })}
+                    </>
+                  )}
+                </span>
+              </div>
+            ))}
           </div>
           {list.length === 0 && (
             <p className="px-5 py-8 text-center text-sm text-slate">

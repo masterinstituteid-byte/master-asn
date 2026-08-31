@@ -16,6 +16,7 @@ model User {
   email        String       @unique
   passwordHash String
   provider     String       @default("password")
+  isAdmin      Boolean      @default(false) // admin tambahan (dikelola dari panel oleh super-admin). ADMIN_EMAIL = super-admin permanen.
   createdAt    DateTime     @default(now())
   hasil        HasilUjian[]
   transaksi    Transaksi[]

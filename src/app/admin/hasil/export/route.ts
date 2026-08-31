@@ -1,12 +1,12 @@
 import { currentSession } from "@/lib/session-server";
-import { isAdminEmail } from "@/lib/session";
+import { isAdminSession } from "@/lib/admin";
 import { getAllHasil } from "@/lib/hasil";
 import { buatRanking, kunciPaket, type ModeRanking } from "@/lib/ranking";
 import { buatRankingExcel } from "@/lib/excel";
 
 export async function GET(request: Request) {
   const session = await currentSession();
-  if (!session || !isAdminEmail(session.email)) {
+  if (!(await isAdminSession(session))) {
     return new Response("Tidak diizinkan.", { status: 403 });
   }
 

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { currentSession } from "@/lib/session-server";
 import { isAdminEmail } from "@/lib/session";
+import { isAdminSession } from "@/lib/admin";
 import {
   createSoal,
   updateSoal,
@@ -17,7 +18,7 @@ import {
   deletePaket,
 } from "@/lib/paket";
 import { parseSoalExcel, type HasilParse } from "@/lib/excel";
-import { deleteUser, getUserEmail } from "@/lib/users";
+import { deleteUser, getUserEmail, setUserAdmin } from "@/lib/users";
 import { deleteHasil } from "@/lib/hasil";
 import { simpanGambar, MIME_GAMBAR } from "@/lib/gambar";
 import { createModul, deleteModul } from "@/lib/modul";
@@ -38,9 +39,24 @@ import {
 
 async function assertAdmin() {
   const s = await currentSession();
-  if (!s || !isAdminEmail(s.email)) {
+  if (!(await isAdminSession(s))) {
     throw new Error("Tidak diizinkan.");
   }
+}
+
+/** Hanya super-admin (ADMIN_EMAIL) yang boleh mengelola daftar admin. */
+async function assertSuperAdmin() {
+  const s = await currentSession();
+  if (!s || !isAdminEmail(s.email)) {
+    throw new Error("Hanya super-admin yang boleh mengelola admin.");
+  }
+}
+
+/** Jadikan / lepas seorang pengguna sebagai admin (khusus super-admin). */
+export async function setAdminAction(id: string, jadikan: boolean) {
+  await assertSuperAdmin();
+  await setUserAdmin(id, jadikan);
+  revalidatePath("/admin");
 }
 
 function revalidate() {

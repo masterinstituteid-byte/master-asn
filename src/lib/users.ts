@@ -1,6 +1,7 @@
 import "server-only";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
+import { isAdminEmail } from "@/lib/session";
 
 // Penyimpanan pengguna di database (Prisma / tabel User).
 
@@ -92,6 +93,8 @@ export interface UserRingkas {
   email: string;
   provider: "password" | "google";
   createdAt: string;
+  isAdmin: boolean; // admin tambahan (flag database)
+  isSuper: boolean; // super-admin (email di ADMIN_EMAIL) — tidak bisa dicopot
 }
 
 export async function getAllUsers(): Promise<UserRingkas[]> {
@@ -102,7 +105,17 @@ export async function getAllUsers(): Promise<UserRingkas[]> {
     email: u.email,
     provider: u.provider === "google" ? "google" : "password",
     createdAt: u.createdAt.toISOString(),
+    isAdmin: u.isAdmin,
+    isSuper: isAdminEmail(u.email),
   }));
+}
+
+/** Jadikan / lepas admin (flag database). Tidak berlaku untuk super-admin. */
+export async function setUserAdmin(id: string, jadikan: boolean): Promise<void> {
+  const u = await prisma.user.findUnique({ where: { id }, select: { email: true } });
+  if (!u) return;
+  if (isAdminEmail(u.email)) return; // super-admin dikelola lewat ADMIN_EMAIL, bukan flag
+  await prisma.user.update({ where: { id }, data: { isAdmin: jadikan } });
 }
 
 export async function countUsers(): Promise<number> {
