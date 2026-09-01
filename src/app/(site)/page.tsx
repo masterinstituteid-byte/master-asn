@@ -43,8 +43,8 @@ export default async function HomePage() {
     <div className="bg-gradient-to-b from-brand-50 via-brand-50/50 to-brand-50/80">
       {/* Layar pertama: hero + strip kepercayaan mengisi satu layar penuh,
           sehingga seksi berikutnya baru muncul saat di-scroll. */}
-      <div className="flex min-h-[calc(100dvh-7rem)] flex-col">
-        <Hero />
+      <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col">
+        <HeroFoto />
         <TrustStrip />
       </div>
       <Reveal><SubtesSection /></Reveal>
@@ -84,6 +84,59 @@ function Hero() {
           </p>
 
           <div className="animate-rise stagger-3 mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <ButtonLink href="/tryout" size="lg" className="btn-sheen">
+              <IconPlay width={18} height={18} />
+              Mulai Simulasi Gratis
+            </ButtonLink>
+            <ButtonLink href="/login" size="lg" variant="outline">
+              Masuk / Daftar
+              <IconArrowRight width={18} height={18} />
+            </ButtonLink>
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+/* ============================== HERO (FOTO) ============================== */
+function HeroFoto() {
+  return (
+    <section className="relative flex flex-1 items-center overflow-hidden">
+      {/* Foto latar penuh — nyatu ke seluruh hero */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/hero-belajar.jpg"
+        alt="Belajar untuk persiapan CAT CPNS"
+        className="absolute inset-0 h-full w-full object-cover object-center"
+      />
+      {/* Veil putih tipis: foto tetap terlihat di seluruh hero, tapi terang (bukan gelap) */}
+      <div className="pointer-events-none absolute inset-0 bg-white/35" />
+      {/* Sisi teks (kiri) lebih terang agar terbaca; kanan foto lebih jelas */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/45 to-white/5" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white/55 via-transparent to-white/25" />
+      {/* aksen emas lembut */}
+      <div className="pointer-events-none absolute -bottom-20 left-0 h-72 w-72 rounded-full bg-gold-100/40 blur-[110px]" />
+
+      <Container wide className="relative z-[2] py-8 lg:py-11">
+        <div className="max-w-3xl">
+          <span className="animate-rise mb-5 inline-flex items-center gap-2 rounded-full border border-gold-100 bg-gold-50 px-4 py-1.5 text-xs font-bold text-gold-700 shadow-sm">
+            <IconSparkle width={13} height={13} />
+            Persiapan CPNS · PPPK · SEKDIN
+          </span>
+          <h1 className="animate-rise stagger-1 font-poppins text-4xl font-extrabold leading-[1.08] tracking-tight text-heading sm:text-5xl lg:text-[3.35rem] [text-shadow:0_1px_16px_rgb(255_255_255/0.7)]">
+            <span className="sm:whitespace-nowrap">
+              Siap lulus seleksi{" "}
+              <RotatingWord words={["CPNS", "PPPK", "SEKDIN"]} />
+            </span>
+            <br className="hidden sm:block" /> tanpa kejutan di hari-H.
+          </h1>
+          <p className="animate-rise stagger-2 font-poppins mt-6 max-w-xl text-lg leading-relaxed text-slate">
+            Materi terstruktur TWK · TIU · TKP, lalu uji di simulasi CAT sepresisi
+            BKN — timer, penilaian <strong className="text-heading">passing grade</strong> resmi,
+            dan analitik yang menunjukkan persis apa yang harus kamu naikkan.
+          </p>
+          <div className="animate-rise stagger-3 mt-7 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/tryout" size="lg" className="btn-sheen">
               <IconPlay width={18} height={18} />
               Mulai Simulasi Gratis
@@ -575,7 +628,8 @@ function TestiCard({
 
 /* ============================== PRICING ============================== */
 function PricingSection({ plans }: { plans: PaketHargaRingkas[] }) {
-  const kosong = plans.length === 0;
+  const plansToShow = plans;
+  const kosong = plansToShow.length === 0;
   return (
     <section className="border-t border-line bg-surface py-8 lg:py-11">
       <Container wide>
@@ -599,18 +653,19 @@ function PricingSection({ plans }: { plans: PaketHargaRingkas[] }) {
           </div>
         ) : (
           <div className="mx-auto mt-8 grid max-w-5xl items-start gap-6 lg:grid-cols-3">
-          {plans.map((p) => {
+          {plansToShow.map((p) => {
             const gratis = p.harga <= 0;
+            const pop = p.populer;
             return (
               <div
                 key={p.id}
-                className={`edge-light card-premium relative flex flex-col rounded-3xl border p-7 ${
-                  p.populer
-                    ? "border-brand-600 bg-surface lg:-mt-4 lg:mb-4"
-                    : "border-line bg-surface"
+                className={`edge-light relative flex flex-col rounded-3xl border p-7 ${
+                  pop
+                    ? "border-brand-600 bg-brand-600 text-white shadow-float lg:-mt-4 lg:mb-4"
+                    : "card-premium border-line bg-surface"
                 }`}
               >
-                {p.populer && (
+                {pop && (
                   <span className="absolute -top-3 left-1/2 -translate-x-1/2">
                     <Badge tone="gold">
                       <IconStar width={12} height={12} />
@@ -618,32 +673,65 @@ function PricingSection({ plans }: { plans: PaketHargaRingkas[] }) {
                     </Badge>
                   </span>
                 )}
-                <h3 className="text-lg font-bold text-heading">{p.nama}</h3>
-                {p.deskripsi && <p className="mt-1 text-sm text-slate">{p.deskripsi}</p>}
+                <h3 className={`text-lg font-bold ${pop ? "text-white" : "text-heading"}`}>
+                  {p.nama}
+                </h3>
+                {p.deskripsi && (
+                  <p className={`mt-1 text-sm ${pop ? "text-white/80" : "text-slate"}`}>
+                    {p.deskripsi}
+                  </p>
+                )}
                 <div className="mt-5 flex items-end gap-1.5">
-                  <span className="text-4xl font-extrabold tracking-tight text-heading">
+                  <span
+                    className={`text-4xl font-extrabold tracking-tight ${
+                      pop ? "text-white" : "text-heading"
+                    }`}
+                  >
                     {formatRupiah(p.harga)}
                   </span>
-                  {!gratis && <span className="mb-1 text-sm text-slate-400">/ paket</span>}
+                  {!gratis && (
+                    <span className={`mb-1 text-sm ${pop ? "text-white/70" : "text-slate-400"}`}>
+                      / paket
+                    </span>
+                  )}
                 </div>
                 {p.jumlahPaketSoal > 0 && (
-                  <p className="tnum mt-2 text-sm font-semibold text-brand-700">
+                  <p
+                    className={`tnum mt-2 text-sm font-semibold ${
+                      pop ? "text-gold-400" : "text-brand-700"
+                    }`}
+                  >
                     Berisi {p.jumlahPaketSoal} paket soal
                   </p>
                 )}
                 <ButtonLink
                   href="/login?daftar=1"
-                  variant={p.populer ? "primary" : "outline"}
+                  variant={pop ? "primary" : "outline"}
                   size="md"
-                  className="mt-5 w-full"
+                  className={`mt-5 w-full ${
+                    pop ? "!bg-white !text-brand-700 hover:!bg-white/90" : ""
+                  }`}
                 >
                   {gratis ? "Mulai Gratis" : "Pilih Paket"}
                 </ButtonLink>
                 {p.fasilitas.length > 0 && (
-                  <ul className="mt-7 space-y-3 border-t border-line pt-6">
+                  <ul
+                    className={`mt-7 space-y-3 border-t pt-6 ${
+                      pop ? "border-white/20" : "border-line"
+                    }`}
+                  >
                     {p.fasilitas.map((f, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-sm text-slate">
-                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">
+                      <li
+                        key={i}
+                        className={`flex items-start gap-2.5 text-sm ${
+                          pop ? "text-white/90" : "text-slate"
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${
+                            pop ? "bg-white/15 text-white" : "bg-brand-50 text-brand-600"
+                          }`}
+                        >
                           <IconCheck width={12} height={12} />
                         </span>
                         {f}

@@ -6,9 +6,13 @@ import { useEffect, useState } from "react";
 export function RotatingWord({
   words,
   interval = 2200,
+  wordClassName = "text-brand-600",
+  underlineClassName = "bg-gold-100",
 }: {
   words: string[];
   interval?: number;
+  wordClassName?: string;
+  underlineClassName?: string;
 }) {
   const [i, setI] = useState(0);
 
@@ -19,10 +23,10 @@ export function RotatingWord({
 
   return (
     <span className="relative inline-block align-baseline">
-      <span key={i} className="animate-word inline-block text-brand-600">
+      <span key={i} className={`animate-word inline-block ${wordClassName}`}>
         {words[i]}
       </span>
-      <span className="absolute inset-x-0 bottom-1 -z-10 h-3 rounded bg-gold-100" />
+      <span className={`absolute inset-x-0 bottom-1 -z-10 h-3 rounded ${underlineClassName}`} />
     </span>
   );
 }
