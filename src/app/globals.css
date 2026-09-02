@@ -28,11 +28,12 @@
   --color-brand-800: #182a80;
 
   /* Gold trim (secondary premium accent) */
-  --color-gold-50: #fbf5e6;
-  --color-gold-100: #f6e8c4;
-  --color-gold-400: #d9a441;
-  --color-gold-500: #c08a2e;
-  --color-gold-600: #976d1f;
+  --color-gold-50: #eef2ff;
+  --color-gold-100: #dfe6ff;
+  --color-gold-400: #6b8cf5;
+  --color-gold-500: #3f66ea;
+  --color-gold-600: #2947c9;
+  --color-gold-700: #1f36a0;
 
   /* Semantic */
   --color-success: #047857;
