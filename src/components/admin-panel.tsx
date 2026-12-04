@@ -774,7 +774,7 @@ function UploadModal({
       const hasil = await parseExcelAction(fd);
       setParsed(hasil);
     } catch {
-      setErr("Gagal membaca file. Pastikan format .xlsx dari template.");
+      setErr("Gagal membaca file. Pastikan format .xlsx dari template, atau .zip berisi Excel + gambar.");
     } finally {
       setParsing(false);
     }
@@ -803,7 +803,7 @@ function UploadModal({
         className="relative w-full max-w-lg rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-lift)]"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-heading">Unggah Soal dari Excel</h2>
+          <h2 className="text-lg font-bold text-heading">Unggah Soal dari Excel / ZIP</h2>
           <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-lg bg-muted text-heading" aria-label="Tutup">
             <IconClose width={18} height={18} />
           </button>
@@ -811,13 +811,15 @@ function UploadModal({
 
         <p className="mt-2 text-sm text-slate">
           Gunakan file dari <a href="/admin/template" className="font-semibold text-brand-600 hover:underline">template resmi</a>.
-          Isi sheet <b>Soal</b>, lalu unggah di sini.
+          Isi sheet <b>Soal</b>, lalu unggah di sini. Untuk soal bergambar (figural), masukkan
+          Excel + semua file gambar ke dalam satu <b>.zip</b>, isi kolom <b>gambar</b> &amp;{" "}
+          <b>gambarA–E</b> dengan nama filenya.
         </p>
 
         <input
           ref={fileRef}
           type="file"
-          accept=".xlsx"
+          accept=".xlsx,.zip"
           className="hidden"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) onPick(f); }}
         />
@@ -828,7 +830,7 @@ function UploadModal({
         >
           <IconDownload width={22} height={22} className="rotate-180 text-brand-600" />
           <span className="text-sm font-semibold text-heading">
-            {fileName ?? "Pilih file .xlsx"}
+            {fileName ?? "Pilih file .xlsx atau .zip"}
           </span>
           <span className="text-xs text-slate-400">Klik untuk memilih file</span>
         </button>
@@ -856,6 +858,12 @@ function UploadModal({
                 </div>
               ))}
             </div>
+
+            {parsed.gambar !== undefined && (
+              <p className="text-sm text-slate">
+                <b className="tnum text-heading">{parsed.gambar}</b> gambar terpasang dari ZIP.
+              </p>
+            )}
 
             {parsed.errors.length > 0 && (
               <div className="rounded-xl border border-gold-200 bg-gold-50/60 p-3">

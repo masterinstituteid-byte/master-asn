@@ -20,7 +20,7 @@ import {
 import { parseSoalExcel, type HasilParse } from "@/lib/excel";
 import { deleteUser, getUserEmail, setUserAdmin } from "@/lib/users";
 import { deleteHasil } from "@/lib/hasil";
-import { simpanGambar, MIME_GAMBAR } from "@/lib/gambar";
+import { simpanGambar, MIME_GAMBAR, bukaZipSoal } from "@/lib/gambar";
 import { createModul, deleteModul } from "@/lib/modul";
 import { setStatusTransaksi, type StatusTransaksi } from "@/lib/transaksi";
 import { setInfoPembayaran, type InfoPembayaran } from "@/lib/pengaturan";
@@ -131,6 +131,13 @@ export async function parseExcelAction(formData: FormData): Promise<HasilParse> 
   const file = formData.get("file");
   if (!(file instanceof File)) {
     return { soal: [], errors: ["Tidak ada file yang diunggah."], ringkas: { TWK: 0, TIU: 0, TKP: 0 } };
+  }
+  const kosong = { TWK: 0, TIU: 0, TKP: 0 };
+  // ZIP = Excel + gambar (soal figural). Selain itu dianggap .xlsx biasa.
+  if (/\.zip$/i.test(file.name)) {
+    const isi = await bukaZipSoal(await file.arrayBuffer());
+    if ("error" in isi) return { soal: [], errors: [isi.error], ringkas: kosong };
+    return parseSoalExcel(isi.excel, isi.resolve);
   }
   return parseSoalExcel(await file.arrayBuffer());
 }

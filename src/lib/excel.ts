@@ -28,6 +28,9 @@ const KOLOM = [
   "pembahasan",
 ] as const;
 
+// Kolom opsional untuk soal bergambar (figural) — hanya terpakai saat unggah ZIP.
+const KOLOM_GAMBAR = ["gambar", "gambarA", "gambarB", "gambarC", "gambarD", "gambarE"] as const;
+
 const SHEET_SOAL = "Soal";
 
 // ---------------------------------------------------------------------------
@@ -60,6 +63,7 @@ export async function buatTemplate(): Promise<Uint8Array> {
     { header: "poinD", key: "poinD", width: 8 },
     { header: "poinE", key: "poinE", width: 8 },
     { header: "pembahasan", key: "pembahasan", width: 50 },
+    ...KOLOM_GAMBAR.map((k) => ({ header: k, key: k, width: 16 })),
   ];
   const head = ws.getRow(1);
   head.font = { bold: true, color: { argb: "FFFFFFFF" } };
@@ -87,6 +91,13 @@ export async function buatTemplate(): Promise<Uint8Array> {
     "   • Kosongkan kolom kunci.",
     "",
     "5. Kolom pembahasan boleh dikosongkan, tapi disarankan diisi.",
+    "",
+    "SOAL BERGAMBAR (FIGURAL) — unggah sebagai file ZIP:",
+    "   • Masukkan file Excel ini + semua file gambar ke dalam satu file .zip (boleh di dalam folder).",
+    "   • Kolom gambar: nama file gambar pertanyaan, mis. soal-27.png.",
+    "   • Kolom gambarA–gambarE: nama file gambar tiap opsi, mis. soal-27-A.png.",
+    "   • Opsi boleh hanya gambar (teks opsi dikosongkan); pertanyaan boleh hanya gambar.",
+    "   • Kolom gambar dikosongkan untuk soal teks biasa. Unggah .xlsx saja bila tanpa gambar.",
     "6. Satu paket ideal berisi 110 soal: 30 TWK, 35 TIU, 45 TKP.",
     "7. Simpan file, lalu unggah di panel admin → paket terkait → Unggah Excel.",
     "",
@@ -149,7 +160,12 @@ export interface HasilParse {
   soal: SoalInput[];
   errors: string[];
   ringkas: Record<Subtes, number>;
+  /** Jumlah gambar yang terpasang (unggah ZIP). */
+  gambar?: number;
 }
+
+/** Ubah nama file gambar (dari kolom Excel) → id Gambar tersimpan; null bila tidak ada di ZIP. */
+export type ResolveGambar = (nama: string) => Promise<string | null>;
 
 function teks(v: ExcelJS.CellValue): string {
   if (v == null) return "";
@@ -165,7 +181,10 @@ function teks(v: ExcelJS.CellValue): string {
 }
 
 /** Parse buffer Excel → daftar SoalInput + daftar error per baris. */
-export async function parseSoalExcel(data: ArrayBuffer): Promise<HasilParse> {
+export async function parseSoalExcel(
+  data: ArrayBuffer,
+  resolveGambar?: ResolveGambar,
+): Promise<HasilParse> {
   const wb = new ExcelJS.Workbook();
   // @ts-expect-error selisih tipe Buffer @types/node 24 vs exceljs; runtime aman.
   await wb.xlsx.load(Buffer.from(data));
@@ -198,7 +217,9 @@ export async function parseSoalExcel(data: ArrayBuffer): Promise<HasilParse> {
     };
   }
 
-  const get = (row: ExcelJS.Row, key: string) => teks(row.getCell(idx[key.toLowerCase()]).value);
+  const get = (row: ExcelJS.Row, key: string) =>
+    idx[key.toLowerCase()] ? teks(row.getCell(idx[key.toLowerCase()]).value) : "";
+  let jumlahGambar = 0;
 
   const lastRow = ws.rowCount;
   for (let r = 2; r <= lastRow; r++) {
@@ -207,7 +228,10 @@ export async function parseSoalExcel(data: ArrayBuffer): Promise<HasilParse> {
     const pertanyaan = get(row, "pertanyaan");
 
     // Lewati baris yang benar-benar kosong.
-    if (!subtesRaw && !pertanyaan && HURUF.every((h) => !get(row, `opsi${h}`))) continue;
+    if (
+      !subtesRaw && !pertanyaan &&
+      HURUF.every((h) => !get(row, `opsi${h}`) && !get(row, `gambar${h}`)) && !get(row, "gambar")
+    ) continue;
 
     const nomorBaris = `Baris ${r}`;
     if (!SUBTES_VALID.includes(subtesRaw as Subtes)) {
@@ -215,8 +239,33 @@ export async function parseSoalExcel(data: ArrayBuffer): Promise<HasilParse> {
       continue;
     }
     const subtes = subtesRaw as Subtes;
-    if (!pertanyaan) {
-      errors.push(`${nomorBaris}: pertanyaan kosong.`);
+
+    // Gambar (opsional): nama file → id tersimpan.
+    const namaGambar: Record<string, string> = {};
+    for (const k of KOLOM_GAMBAR) {
+      const v = get(row, k);
+      if (v) namaGambar[k] = v;
+    }
+    const idGambar: Record<string, string> = {};
+    let gambarError = false;
+    for (const [k, nama] of Object.entries(namaGambar)) {
+      if (!resolveGambar) {
+        errors.push(`${nomorBaris}: kolom ${k} terisi — soal bergambar harus diunggah sebagai file ZIP (Excel + gambar).`);
+        gambarError = true;
+        break;
+      }
+      const id = await resolveGambar(nama);
+      if (!id) {
+        errors.push(`${nomorBaris}: file gambar "${nama}" (kolom ${k}) tidak ditemukan di ZIP.`);
+        gambarError = true;
+        break;
+      }
+      idGambar[k] = id;
+    }
+    if (gambarError) continue;
+
+    if (!pertanyaan && !idGambar.gambar) {
+      errors.push(`${nomorBaris}: pertanyaan kosong (isi teks atau kolom gambar).`);
       continue;
     }
 
@@ -225,7 +274,9 @@ export async function parseSoalExcel(data: ArrayBuffer): Promise<HasilParse> {
     let opsiError = false;
     for (const h of HURUF) {
       const t = get(row, `opsi${h}`);
-      if (!t) continue;
+      const g = idGambar[`gambar${h}`];
+      if (!t && !g) continue;
+      const base: Opsi = g ? { id: h, teks: t, gambar: g } : { id: h, teks: t };
       if (isTKP) {
         const poin = Number(get(row, `poin${h}`));
         if (!Number.isInteger(poin) || poin < 1 || poin > 5) {
@@ -233,14 +284,14 @@ export async function parseSoalExcel(data: ArrayBuffer): Promise<HasilParse> {
           opsiError = true;
           break;
         }
-        opsi.push({ id: h, teks: t, poin });
+        opsi.push({ ...base, poin });
       } else {
-        opsi.push({ id: h, teks: t });
+        opsi.push(base);
       }
     }
     if (opsiError) continue;
     if (opsi.length < 2) {
-      errors.push(`${nomorBaris}: minimal 2 opsi jawaban harus terisi.`);
+      errors.push(`${nomorBaris}: minimal 2 opsi jawaban harus terisi (teks atau gambar).`);
       continue;
     }
 
@@ -265,14 +316,16 @@ export async function parseSoalExcel(data: ArrayBuffer): Promise<HasilParse> {
       materi: get(row, "materi") || "Umum",
       tingkat,
       pertanyaan,
+      gambar: idGambar.gambar ?? null,
       opsi,
       kunci,
       pembahasan: get(row, "pembahasan"),
     });
     ringkas[subtes] += 1;
+    jumlahGambar += Object.keys(idGambar).length;
   }
 
-  return { soal, errors, ringkas };
+  return { soal, errors, ringkas, ...(resolveGambar ? { gambar: jumlahGambar } : {}) };
 }
 
 // ---------------------------------------------------------------------------
