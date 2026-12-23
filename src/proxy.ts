@@ -20,6 +20,8 @@ export const config = {
     "/bank-soal/:path*",
     "/tryout/:path*",
     "/simulasi/:path*",
+    "/latihan/:path*",
+    "/latihan-ujian/:path*",
     "/dashboard/:path*",
     "/hasil/:path*",
     "/riwayat/:path*",

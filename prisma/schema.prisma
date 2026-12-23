@@ -151,3 +151,40 @@ model Gambar {
   ukuran    Int      @default(0)
   createdAt DateTime @default(now())
 }
+
+// ============================================================
+// FITUR LATIHAN (terpisah total dari simulasi lengkap)
+// Drill terfokus per subtes/sub-materi dengan timer yang bisa
+// diatur, untuk melatih manajemen waktu. Tidak terkait Paket/Soal.
+// ============================================================
+
+model PaketLatihan {
+  id          String        @id @default(cuid())
+  nama        String
+  deskripsi   String        @default("")
+  subtes      String // TWK | TIU | TKP — subtes fokus latihan ini
+  durasiDetik Int           @default(1500) // durasi timer (detik); default 25 menit
+  aktif       Boolean       @default(true)
+  urutan      Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  soal        SoalLatihan[]
+}
+
+model SoalLatihan {
+  id             String       @id @default(cuid())
+  nomor          Int          @default(0)
+  subtes         String // = PaketLatihan.subtes (disimpan untuk konsistensi skoring)
+  materi         String // sub-materi, mis. "Numerik — Deret"
+  pertanyaan     String
+  gambar         String? // id Gambar (pakai ulang tabel Gambar yang ada)
+  opsi           String // JSON array Opsi
+  kunci          String?
+  pembahasan     String
+  tingkat        String
+  aktif          Boolean      @default(true)
+  paketLatihanId String
+  paketLatihan   PaketLatihan @relation(fields: [paketLatihanId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
