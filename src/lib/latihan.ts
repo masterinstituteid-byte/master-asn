@@ -43,6 +43,10 @@ export interface PaketLatihanRingkas {
   urutan: number;
   jumlahSoal: number;
   createdAt: string;
+  // Gerbang PIN
+  pinMulai: string | null;
+  pinAktif: boolean;
+  pinBerlakuSampai: string | null; // ISO | null
 }
 
 export interface PaketLatihanInput {
@@ -52,6 +56,15 @@ export interface PaketLatihanInput {
   durasiDetik: number;
   aktif?: boolean;
   urutan?: number;
+  pinMulai?: string | null;
+  pinAktif?: boolean;
+  pinBerlakuSampai?: string | null; // ISO | null
+}
+
+/** Normalisasi PIN: ambil digit, maks 4; kurang dari 4 → null (tanpa PIN). */
+function rapihkanPin(raw: string | null | undefined): string | null {
+  const d = (raw ?? "").replace(/\D/g, "").slice(0, 4);
+  return d.length === 4 ? d : null;
 }
 
 // ---- Query PaketLatihan ----
@@ -70,6 +83,9 @@ export async function getAllPaketLatihan(): Promise<PaketLatihanRingkas[]> {
     urutan: p.urutan,
     jumlahSoal: p._count.soal,
     createdAt: p.createdAt.toISOString(),
+    pinMulai: p.pinMulai ?? null,
+    pinAktif: p.pinAktif,
+    pinBerlakuSampai: p.pinBerlakuSampai ? p.pinBerlakuSampai.toISOString() : null,
   }));
 }
 
@@ -97,6 +113,9 @@ export async function getPaketLatihanById(
     urutan: p.urutan,
     jumlahSoal: p._count.soal,
     createdAt: p.createdAt.toISOString(),
+    pinMulai: p.pinMulai ?? null,
+    pinAktif: p.pinAktif,
+    pinBerlakuSampai: p.pinBerlakuSampai ? p.pinBerlakuSampai.toISOString() : null,
   };
 }
 
@@ -133,6 +152,11 @@ export async function updatePaketLatihan(
         : {}),
       ...(data.aktif !== undefined ? { aktif: data.aktif } : {}),
       ...(data.urutan !== undefined ? { urutan: data.urutan } : {}),
+      ...(data.pinMulai !== undefined ? { pinMulai: rapihkanPin(data.pinMulai) } : {}),
+      ...(data.pinAktif !== undefined ? { pinAktif: data.pinAktif } : {}),
+      ...(data.pinBerlakuSampai !== undefined
+        ? { pinBerlakuSampai: data.pinBerlakuSampai ? new Date(data.pinBerlakuSampai) : null }
+        : {}),
     },
   });
 }

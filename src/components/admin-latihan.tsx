@@ -13,6 +13,7 @@ import {
   IconCheck,
   IconWarning,
   IconTarget,
+  IconLock,
 } from "@/components/icons";
 import {
   SUBTES,
@@ -43,6 +44,27 @@ function menit(detik: number): number {
 
 function toneSubtes(s: Subtes): "brand" | "gold" | "success" {
   return s === "TWK" ? "brand" : s === "TIU" ? "success" : "gold";
+}
+
+/** ISO → nilai untuk <input type="datetime-local"> (waktu lokal "YYYY-MM-DDTHH:mm"). */
+function isoKeLokalInput(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Nilai datetime-local → ISO string | null. */
+function lokalInputKeIso(local: string): string | null {
+  if (!local) return null;
+  const d = new Date(local);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+/** PIN acak 4 angka (boleh berawalan 0). */
+function pinAcak(): string {
+  return String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 }
 
 export function AdminLatihan({
@@ -243,6 +265,13 @@ function PaketDetail({
   const [durasiMenit, setDurasiMenit] = useState(menit(paket.durasiDetik));
   const [aktif, setAktif] = useState(paket.aktif);
 
+  // Gerbang PIN
+  const [pinInput, setPinInput] = useState(paket.pinMulai ?? "");
+  const [pinAktif, setPinAktif] = useState(paket.pinAktif);
+  const [pinBerlaku, setPinBerlaku] = useState(isoKeLokalInput(paket.pinBerlakuSampai));
+  const [pinPesan, setPinPesan] = useState<string | null>(null);
+  const [now] = useState(() => Date.now()); // patokan waktu stabil untuk cek kedaluwarsa (hindari Date.now() di render)
+
   const [tambah, setTambah] = useState(false);
   const [editSoal, setEditSoal] = useState<Soal | null>(null);
   const [impor, setImpor] = useState(false);
@@ -255,6 +284,23 @@ function PaketDetail({
         subtes,
         durasiDetik: Math.max(1, durasiMenit) * 60,
         aktif,
+      });
+      router.refresh();
+    });
+  };
+
+  const simpanPin = () => {
+    const bersih = pinInput.replace(/\D/g, "").slice(0, 4);
+    if (pinAktif && bersih.length !== 4) {
+      setPinPesan("PIN harus 4 angka untuk bisa diaktifkan.");
+      return;
+    }
+    setPinPesan(null);
+    startTransition(async () => {
+      await updatePaketLatihanAction(paket.id, {
+        pinMulai: bersih,
+        pinAktif,
+        pinBerlakuSampai: lokalInputKeIso(pinBerlaku),
       });
       router.refresh();
     });
@@ -346,6 +392,98 @@ function PaketDetail({
             </Button>
           </div>
         </div>
+      </div>
+
+      {/* Gerbang PIN */}
+      <div className="rounded-2xl border border-line bg-surface p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-heading">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-50 text-brand-600">
+                <IconLock width={15} height={15} />
+              </span>
+              PIN Masuk Latihan
+            </h2>
+            <p className="mt-1 text-sm text-slate">
+              Kunci latihan ini dengan PIN 4 angka — hanya murid kelas yang Anda beri PIN bisa masuk.
+            </p>
+          </div>
+          {(() => {
+            const b = pinInput.replace(/\D/g, "").slice(0, 4);
+            const exp = pinBerlaku ? new Date(pinBerlaku).getTime() < now : false;
+            if (pinAktif && b.length === 4)
+              return exp ? <Badge tone="danger">Kedaluwarsa</Badge> : <Badge tone="success">Aktif</Badge>;
+            return <Badge tone="neutral">Nonaktif</Badge>;
+          })()}
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <span className="text-xs font-semibold text-slate">PIN (4 angka)</span>
+            <div className="mt-1 flex items-center gap-2">
+              <input
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                inputMode="numeric"
+                placeholder="••••"
+                className="w-28 rounded-xl border border-line bg-white px-3 py-2 text-center text-lg font-bold tracking-[0.4em] text-heading outline-none focus:border-brand-400"
+              />
+              <Button type="button" variant="outline" size="sm" onClick={() => setPinInput(pinAcak())}>
+                <IconRefresh width={14} height={14} /> Acak
+              </Button>
+            </div>
+          </div>
+          <div>
+            <span className="text-xs font-semibold text-slate">Berlaku sampai (opsional)</span>
+            <input
+              type="datetime-local"
+              value={pinBerlaku}
+              onChange={(e) => setPinBerlaku(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-heading outline-none focus:border-brand-400"
+            />
+            <div className="mt-2 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPinBerlaku(isoKeLokalInput(new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()))}
+                className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-slate hover:text-heading"
+              >
+                +24 jam
+              </button>
+              <button
+                type="button"
+                onClick={() => setPinBerlaku("")}
+                className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-slate hover:text-heading"
+              >
+                Tanpa batas
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-sm text-heading">
+            <input
+              type="checkbox"
+              checked={pinAktif}
+              onChange={(e) => setPinAktif(e.target.checked)}
+              className="h-4 w-4 accent-brand-600"
+            />
+            Aktifkan gerbang PIN
+          </label>
+          <Button size="sm" onClick={simpanPin} disabled={pending}>
+            {pending ? "Menyimpan…" : "Simpan PIN"}
+          </Button>
+        </div>
+        {pinPesan && (
+          <p className="mt-2 flex items-center gap-1.5 text-sm text-danger">
+            <IconWarning width={15} height={15} /> {pinPesan}
+          </p>
+        )}
+        {pinAktif && pinInput.replace(/\D/g, "").slice(0, 4).length !== 4 && (
+          <p className="mt-2 text-xs text-warning">
+            PIN belum 4 angka — gerbang belum mengunci sampai PIN lengkap & disimpan.
+          </p>
+        )}
       </div>
 
       {/* Soal */}

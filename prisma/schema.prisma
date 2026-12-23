@@ -159,16 +159,19 @@ model Gambar {
 // ============================================================
 
 model PaketLatihan {
-  id          String        @id @default(cuid())
-  nama        String
-  deskripsi   String        @default("")
-  subtes      String // TWK | TIU | TKP — subtes fokus latihan ini
-  durasiDetik Int           @default(1500) // durasi timer (detik); default 25 menit
-  aktif       Boolean       @default(true)
-  urutan      Int           @default(0)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  soal        SoalLatihan[]
+  id               String        @id @default(cuid())
+  nama             String
+  deskripsi        String        @default("")
+  subtes           String // TWK | TIU | TKP — subtes fokus latihan ini
+  durasiDetik      Int           @default(1500) // durasi timer (detik); default 25 menit
+  aktif            Boolean       @default(true)
+  urutan           Int           @default(0)
+  pinMulai         String? // PIN 4 angka untuk masuk latihan ini (null/kosong = tanpa PIN)
+  pinAktif         Boolean       @default(false) // true = gerbang PIN diaktifkan saat peserta menekan "Mulai Latihan"
+  pinBerlakuSampai DateTime? // opsional: PIN kedaluwarsa setelah waktu ini (null = tanpa batas waktu)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  soal             SoalLatihan[]
 }
 
 model SoalLatihan {
